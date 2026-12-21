@@ -1,3 +1,5 @@
+import './install.js'
+import {cover} from './art.js'
 if(location.protocol==="chrome-extension:")document.body.classList.add("popup")
 import '@fontsource-variable/manrope'
 import {createElement,Bookmark,Newspaper,Search,Moon,Sun,SlidersHorizontal,RefreshCw,LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car,Ellipsis,X,Link,EyeOff} from 'lucide'
@@ -6,7 +8,8 @@ const $=s=>document.querySelector(s)
 const topics=['Технологии','Космос','Наука','Природа','Игры','Авто']
 const colors=['#7054ec','#417ce3','#db7327','#14a077','#cf49a1','#d45048']
 const logos={'Naked Science':['NS','#192338'],'N + 1':['N+','#eb393e'],'Хабр':['H','#548799'],'Hi-News':['Hi','#3475d4']}
-let state=JSON.parse(localStorage.potok||'{"saved":[],"hidden":[],"off":[]}'),feed=JSON.parse(localStorage.cache||'null')||seed
+const initial=JSON.parse($('#initial')?.textContent||'null')
+let state=JSON.parse(localStorage.potok||'{"saved":[],"hidden":[],"off":[]}'),feed=initial||JSON.parse(localStorage.cache||'null')||seed
 let tab=false,filter=-1,timer
 const save=()=>localStorage.potok=JSON.stringify(state)
 const input=$('input')
@@ -75,16 +78,17 @@ function age(date){
  if(m<0||m>=1440)return new Date(date).toLocaleDateString('ru',{day:'numeric',month:'short'})
  return m<1?'только что':m<60?m+' мин назад':Math.floor(m/60)+' ч назад'
 }
-function card(item){
+function card(item,index=0){
  const {url,topic,title,date,photo,img,source}=item
  const el=document.createElement('article')
  el.innerHTML='<a target="_blank" rel="noopener noreferrer"><img alt=""><div class="meta"><b></b><span></span><time></time></div><h3></h3></a><footer><small></small></footer>'
  el.querySelector('a').href=url
  const pic=el.querySelector('img')
- const fallback=new URL('./'+photo+'.jpg',location.href).href
- pic.onerror=()=>{pic.onerror=null;pic.src=fallback}
- pic.src=img||fallback
- pic.loading='lazy'
+ pic.loading=index<3?'eager':'lazy'
+ pic.decoding='async'
+ pic.onerror=()=>{pic.onerror=null;pic.src=cover(item)}
+ const imageURL=img?.startsWith('./')&&import.meta.env.VITE_NEWS_URL?new URL(img,import.meta.env.VITE_NEWS_URL).href:img
+ pic.src=imageURL||(seed.some(s=>s.url===url)?'./'+photo+'.jpg':cover(item))
  const logo=el.querySelector('b')
  logo.textContent=logos[source][0]
  logo.style.background=logos[source][1]
@@ -148,17 +152,20 @@ async function refresh(manual){
  btn.disabled=true
  try{
  const endpoint=import.meta.env.VITE_NEWS_URL||(import.meta.env.MODE==='pages'?'./news.json':'/api/news')
- const res=await fetch(endpoint,{cache:manual?'no-cache':'default',signal:AbortSignal.timeout(9000)})
+ const res=await fetch(endpoint,{cache:'no-cache',signal:AbortSignal.timeout(4500)})
  const data=await res.json()
  if(!res.ok||!data.length)throw Error()
- const urls=new Set(data.map(x=>x.url))
- feed=data.concat(seed.filter(x=>!urls.has(x.url)&&!data.some(y=>y.topic===x.topic)))
- localStorage.cache=JSON.stringify(feed)
- render()
- if(manual)toast('Лента обновлена')
+ const fresh=JSON.stringify(data)
+ if(fresh!==JSON.stringify(feed)){
+  feed=data
+  localStorage.cache=fresh
+  if(!tab)render()
+  if(manual)toast('Лента обновлена')
+ }else if(manual)toast('Новых статей пока нет')
  }catch{if(manual)toast('Источники недоступны. Показана сохранённая лента')}
  finally{btn.disabled=false}
 }
 button('#refresh',RefreshCw,'Обновить',()=>refresh(true),true)
 render()
-refresh(false)
+if(!initial)refresh(false)
+setInterval(()=>{if(!document.hidden&&!$('#refresh').disabled)refresh(false)},300000)

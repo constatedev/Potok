@@ -59,3 +59,6 @@ output{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background
 @media(max-width:620px){#grid{grid-template-columns:1fr}}
 @media(max-width:370px){.bar{gap:3px}aside button,nav button{padding-inline:5px}}
 @media(display-mode:browser){body.popup{width:410px}}
+#install{background:#6747ef;color:white;width:100%;margin-top:12px}
+#guide{line-height:1.55}
+@media(min-width:621px){article{content-visibility:auto;contain-intrinsic-size:auto 395px}}
