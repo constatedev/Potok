@@ -19,6 +19,7 @@ try{
  const base='http://127.0.0.1:'+server.address().port+'/potok/'
  await page.context().route('https://**',route=>route.abort())
  const errors=[]
+ await page.emulateMedia({reducedMotion:"no-preference"})
  await page.setViewportSize({width:390,height:820})
  page.on('response',r=>{if(!r.ok())errors.push(r.url())})
  page.setDefaultTimeout(6000)
@@ -29,6 +30,18 @@ try{
  assert.deepEqual(errors,[])
  assert.equal(await page.locator('#grid').evaluate(e=>getComputedStyle(e).display),'grid')
  if(data.length>24){
+  for(const width of [390,1280]){
+   await page.setViewportSize({width,height:820})
+   assert(await page.locator("#toTop").isHidden())
+   await page.evaluate(()=>window.scrollTo(0,1100))
+   await page.waitForSelector("#toTop:visible")
+   const header=await page.locator("header").boundingBox()
+   assert.equal(header.y,0)
+   assert.equal((await page.locator("#chips").boundingBox()).y,header.height)
+   await page.click("#toTop")
+   await page.waitForFunction(()=>scrollY===0)
+  }
+  await page.setViewportSize({width:390,height:820})
   assert.equal(await page.locator('article').count(),24)
   await page.waitForSelector('#more:visible')
   await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))

@@ -2,7 +2,7 @@ import './install.js'
 import {cover} from './art.js'
 if(location.protocol==="chrome-extension:")document.body.classList.add("popup")
 import '@fontsource-variable/manrope'
-import {createElement,Bookmark,Newspaper,Search,Moon,Sun,SlidersHorizontal,RefreshCw,LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car,Film,Smartphone,Brain,Globe,Ellipsis,X,Link,EyeOff} from 'lucide'
+import {createElement,ArrowUp,Bookmark,Newspaper,Search,Moon,Sun,SlidersHorizontal,RefreshCw,LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car,Film,Smartphone,Brain,Globe,Ellipsis,X,Link,EyeOff} from 'lucide'
 import seed from './seed.json'
 const $=s=>document.querySelector(s)
 const topics=['Технологии','Космос','Наука','Природа','Игры','Авто','Кино','Гаджеты','ИИ','Интернет']
@@ -41,7 +41,7 @@ button('#saved',Bookmark,'Закладки',()=>page(true),true)
 button('#search',Search,'Поиск',()=>{
  input.hidden=!input.hidden
  input.value=''
- if(!input.hidden)input.focus()
+ if(!input.hidden){window.scrollTo(0,0);input.focus({preventScroll:true})}
  render()
 })
 input.oninput=render
@@ -168,7 +168,7 @@ function render(preserve=false){
  $('#chips').replaceChildren(...['Все',...topics].flatMap((t,n)=>{
  const i=n-1
  if(i>=0&&!list.some(x=>x.topic===i)&&filter!==i)return []
- const b=button(null,[LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car,Film,Smartphone,Brain,Globe][n],t,()=>{filter=i;render()},true)
+ const b=button(null,[LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car,Film,Smartphone,Brain,Globe][n],t,()=>{filter=i;render();window.scrollTo(0,0)},true)
  b.classList.toggle('selected',filter===i)
  return [b]
  }))
@@ -218,3 +218,16 @@ if(initial){
 }
 refresh(false)
 setInterval(()=>{if(!document.hidden&&scrollY<100&&!$('#refresh').disabled)refresh(false)},300000)
+
+const toTop=button(null,ArrowUp,'Наверх',()=>{
+ $('#home').focus({preventScroll:true})
+ window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+})
+toTop.id='toTop'
+document.body.append(toTop)
+function updateTopButton(){
+ const hidden=window.scrollY<400
+ if(toTop.hidden!==hidden)toTop.hidden=hidden
+}
+window.addEventListener('scroll',updateTopButton,{passive:true})
+updateTopButton()

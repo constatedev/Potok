@@ -66,3 +66,18 @@ output{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background
 #chips{flex-wrap:wrap;gap:8px}
 #chips button{padding:9px 13px}
 @media(max-width:720px){#chips{flex-wrap:nowrap;scrollbar-width:thin;padding-bottom:12px;margin-bottom:8px}#chips button{flex-shrink:0}}
+
+:root{--bar-height:76px;scroll-padding-top:calc(var(--bar-height) + 82px)}
+@media(max-width:720px){:root{--bar-height:62px}}
+header{position:sticky;top:0;z-index:5}
+.bar{height:var(--bar-height)}
+#chips{position:sticky;top:calc(var(--bar-height) + 1px);z-index:4;background:var(--bg);padding-block:10px;margin-bottom:12px;flex-wrap:nowrap;scrollbar-width:thin}
+#chips button{flex:none}
+#toTop{
+ position:fixed;z-index:3;right:max(16px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));
+ width:46px;height:46px;border-radius:50%;background:#6747ef;color:white;
+ box-shadow:0 4px 16px #21145b42,0 0 0 1px #ffffff42
+}
+#toTop:hover{background:#5233d4}
+#toTop svg{width:24px;height:24px}
+output{z-index:6;pointer-events:none}
