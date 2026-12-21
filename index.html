@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Поток — личная лента</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<header><div class="wrap bar">
+<strong><svg width="35" height="34" viewBox="0 0 36 34" fill="none" stroke="#7054f8" stroke-width="6" stroke-linecap="round"><path d="M4 23 14 6M13 28 26 6M25 28 32 16"/></svg>Поток</strong>
+<nav><button id="home">Лента</button><button id="saved">Закладки</button></nav>
+<aside><button id="search"></button><button id="theme"></button><button id="settings"></button></aside>
+</div></header>
+<main class="wrap">
+<section><h1></h1><button id="refresh"></button></section>
+<input type="search" placeholder="Поиск по заголовкам и источникам" hidden>
+<div id="chips"></div><div id="grid"></div>
+</main>
+<dialog><section><h2>Настройки ленты</h2><button id="close"></button></section><p>Показывать новости по темам</p><div id="options"></div><button id="restore">Вернуть скрытые статьи</button></dialog>
+<output hidden></output>
+<script type="module" src="./main.js"></script></body></html>
