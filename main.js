@@ -1,8 +1,9 @@
+import './activity.js'
 import './install.js'
 import {cover} from './art.js'
 if(location.protocol==="chrome-extension:")document.body.classList.add("popup")
 import '@fontsource-variable/manrope'
-import {createElement,ArrowUp,Bookmark,Newspaper,Search,Moon,Sun,SlidersHorizontal,RefreshCw,LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car,Film,Smartphone,Brain,Globe,Ellipsis,X,Link,EyeOff} from 'lucide'
+import {createElement,ArrowUp,Share2,Bookmark,Newspaper,Search,Moon,Sun,SlidersHorizontal,RefreshCw,LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car,Film,Smartphone,Brain,Globe,Ellipsis,X,Link,EyeOff} from 'lucide'
 import seed from './seed.json'
 const $=s=>document.querySelector(s)
 const topics=['Технологии','Космос','Наука','Природа','Игры','Авто','Кино','Гаджеты','ИИ','Интернет']
@@ -125,9 +126,19 @@ function card(item,index=0){
  const menu=document.createElement('div')
  menu.className='menu'
  menu.hidden=true
- menu.append(button(null,Link,'Скопировать ссылку',async()=>{
+ const copyLink=async()=>{
  try{await navigator.clipboard.writeText(url);toast('Ссылка скопирована')}catch{prompt('Ссылка',url)}
- },true))
+ }
+ menu.append(button(null,Link,'Скопировать ссылку',copyLink,true))
+ const share=button(null,Share2,'Поделиться',async()=>{
+  if(navigator.share){
+   try{await navigator.share({title,url});return}
+   catch(error){if(error.name==='AbortError')return}
+  }
+  await copyLink()
+ })
+ share.className='share'
+ el.querySelector('footer').append(share)
  if(!tab)menu.append(button(null,EyeOff,'Скрыть статью',()=>{
  state.hidden.push(url)
  save()
