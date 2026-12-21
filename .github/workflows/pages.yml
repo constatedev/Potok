@@ -23,7 +23,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node --test archive.test.js
+      - uses: actions/cache/restore@v4
+        with:
+          path: .archive
+          key: news-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: news-v3-
       - run: npm run build:pages
+      - uses: actions/cache/save@v4
+        with:
+          path: .archive
+          key: news-v3-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

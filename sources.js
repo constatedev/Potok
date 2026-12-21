@@ -1,0 +1,28 @@
+// RSS endpoint and default topic. Mixed feeds require a topical match.
+export const sources={
+ 'Naked Science':['naked-science.ru/feed',2],
+ 'N + 1':['nplus1.ru/rss',2],
+ 'Хабр':['habr.com/ru/rss/news/',-1],
+ 'Hi-News':['hi-news.ru/feed',-1],
+ 'Индикатор':['indicator.ru/exports/rss',2],
+ 'Научная Россия':['scientificrussia.ru/rss',2],
+ 'TechInsider':['www.popmech.ru/out/public-all.xml',-1],
+ 'iXBT':['www.ixbt.com/export/news.rss',0],
+ 'Ferra':['www.ferra.ru/exports/rss',-1],
+ 'Компьютерра':['www.computerra.ru/feed/',0],
+ 'Selectel':['selectel.ru/blog/feed/',0],
+ 'Код Дурова':['kod.ru/rss/',9],
+ 'Хакер':['xakep.ru/feed/',9],
+ 'SecurityLab':['www.securitylab.ru/_services/export/rss/',9],
+ 'AndroidInsider':['androidinsider.ru/feed',7],
+ 'AppleInsider':['appleinsider.ru/feed',7],
+ 'iPhones.ru':['www.iphones.ru/feed',-1],
+ 'Wylsacom':['wylsa.com/feed/',7],
+ 'StopGame':['stopgame.ru/rss/news.xml',4],
+ 'PlayGround':['www.playground.ru/rss/news.xml',4],
+ 'GoHa':['www.goha.ru/rss/news',4],
+ 'КиноНовости':['www.kinonews.ru/rss.php',6],
+ 'Film.ru':['www.film.ru/rss.xml',6],
+ 'Мотор':['motor.ru/exports/rss',5],
+ 'Авто Mail':['auto.mail.ru/rss/',5]
+}

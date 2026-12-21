@@ -2,11 +2,11 @@ import './install.js'
 import {cover} from './art.js'
 if(location.protocol==="chrome-extension:")document.body.classList.add("popup")
 import '@fontsource-variable/manrope'
-import {createElement,Bookmark,Newspaper,Search,Moon,Sun,SlidersHorizontal,RefreshCw,LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car,Ellipsis,X,Link,EyeOff} from 'lucide'
+import {createElement,Bookmark,Newspaper,Search,Moon,Sun,SlidersHorizontal,RefreshCw,LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car,Film,Smartphone,Brain,Globe,Ellipsis,X,Link,EyeOff} from 'lucide'
 import seed from './seed.json'
 const $=s=>document.querySelector(s)
-const topics=['Технологии','Космос','Наука','Природа','Игры','Авто']
-const colors=['#7054ec','#417ce3','#db7327','#14a077','#cf49a1','#d45048']
+const topics=['Технологии','Космос','Наука','Природа','Игры','Авто','Кино','Гаджеты','ИИ','Интернет']
+const colors=['#7054ec','#417ce3','#db7327','#14a077','#cf49a1','#d45048','#9550ba','#2080ad','#5961db','#168381']
 const logos={'Naked Science':['NS','#192338'],'N + 1':['N+','#eb393e'],'Хабр':['H','#548799'],'Hi-News':['Hi','#3475d4']}
 const initial=JSON.parse($('#initial')?.textContent||'null')
 let state=JSON.parse(localStorage.potok||'{"saved":[],"hidden":[],"off":[]}'),feed=initial||JSON.parse(localStorage.cache||'null')||seed
@@ -78,6 +78,16 @@ function age(date){
  if(m<0||m>=1440)return new Date(date).toLocaleDateString('ru',{day:'numeric',month:'short'})
  return m<1?'только что':m<60?m+' мин назад':Math.floor(m/60)+' ч назад'
 }
+const imageWatch=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(!entry.isIntersecting)continue
+  const img=entry.target
+  imageWatch.unobserve(img)
+  setTimeout(()=>{
+   if(img.isConnected&&!img.naturalWidth)img.showFallback()
+  },4000)
+ }
+},{rootMargin:'250px'})
 function card(item,index=0){
  const {url,topic,title,date,photo,img,source}=item
  const el=document.createElement('article')
@@ -86,12 +96,16 @@ function card(item,index=0){
  const pic=el.querySelector('img')
  pic.loading=index<3?'eager':'lazy'
  pic.decoding='async'
- pic.onerror=()=>{pic.onerror=null;pic.src=cover(item)}
+ pic.referrerPolicy='no-referrer'
+ const fallback=()=>{pic.onerror=null;pic.loading='eager';pic.src=cover(item)}
+ pic.showFallback=fallback
+ if(img)imageWatch.observe(pic)
+ pic.onerror=()=>{pic.onerror=fallback;if(item.original)pic.src=item.original;else fallback()}
  const imageURL=img?.startsWith('./')&&import.meta.env.VITE_NEWS_URL?new URL(img,import.meta.env.VITE_NEWS_URL).href:img
  pic.src=imageURL||(seed.some(s=>s.url===url)?'./'+photo+'.jpg':cover(item))
  const logo=el.querySelector('b')
- logo.textContent=logos[source][0]
- logo.style.background=logos[source][1]
+ logo.textContent=logos[source]?.[0]||source.slice(0,2)
+ logo.style.background=logos[source]?.[1]||colors[topic]
  el.querySelector('span').textContent=source
  el.querySelector('time').textContent=age(date)
  el.querySelector('h3').textContent=title
@@ -130,7 +144,22 @@ function card(item,index=0){
 function dismiss(){document.querySelectorAll('.menu').forEach(m=>m.hidden=true)}
 document.onclick=dismiss
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})
-function render(){
+const more=document.createElement('button')
+more.id='more'
+more.textContent='Показать ещё'
+$('#grid').after(more)
+let pending=[],shown=0
+function appendBatch(){
+ const batch=pending.slice(shown,shown+24)
+ $('#grid').append(...batch.map((x,i)=>card(x,shown+i)))
+ shown+=batch.length
+ more.hidden=shown>=pending.length
+}
+more.onclick=appendBatch
+new IntersectionObserver(entries=>{
+ if(entries.some(entry=>entry.isIntersecting)&&!more.hidden)appendBatch()
+},{rootMargin:'500px'}).observe(more)
+function render(preserve=false){
  $('#home').classList.toggle('selected',!tab)
  $('#saved').classList.toggle('selected',tab)
  $('h1').textContent=tab?'Закладки':'Для вас'
@@ -139,12 +168,23 @@ function render(){
  $('#chips').replaceChildren(...['Все',...topics].flatMap((t,n)=>{
  const i=n-1
  if(i>=0&&!list.some(x=>x.topic===i)&&filter!==i)return []
- const b=button(null,[LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car][n],t,()=>{filter=i;render()},true)
+ const b=button(null,[LayoutGrid,Cpu,Orbit,FlaskConical,Leaf,Gamepad2,Car,Film,Smartphone,Brain,Globe][n],t,()=>{filter=i;render()},true)
  b.classList.toggle('selected',filter===i)
  return [b]
  }))
  const items=list.filter(x=>(filter===-1||x.topic===filter)&&(x.title+' '+x.source).toLowerCase().includes(input.value.trim().toLowerCase()))
- $('#grid').replaceChildren(...items.map(card))
+ pending=items
+ const keep=preserve===true&&shown>0&&items.length>=shown&&
+  [...document.querySelectorAll('#grid a')].every((link,i)=>link.href===new URL(items[i].url).href)
+ if(keep){
+  more.hidden=shown>=items.length
+  if(!more.hidden&&more.getBoundingClientRect().top<innerHeight+500)appendBatch()
+  return
+ }
+ shown=0
+ imageWatch.disconnect()
+ $('#grid').replaceChildren()
+ appendBatch()
  if(!items.length)$('#grid').textContent=input.value?'Ничего не найдено':tab?'Здесь появятся сохранённые статьи':'Нет статей. Попробуйте изменить настройки ленты.'
 }
 async function refresh(manual){
@@ -158,8 +198,8 @@ async function refresh(manual){
  const fresh=JSON.stringify(data)
  if(fresh!==JSON.stringify(feed)){
   feed=data
-  localStorage.cache=fresh
-  if(!tab)render()
+  try{localStorage.cache=fresh}catch{localStorage.removeItem('cache')}
+  if(!tab)render(true)
   if(manual)toast('Лента обновлена')
  }else if(manual)toast('Новых статей пока нет')
  }catch{if(manual)toast('Источники недоступны. Показана сохранённая лента')}
@@ -167,5 +207,14 @@ async function refresh(manual){
 }
 button('#refresh',RefreshCw,'Обновить',()=>refresh(true),true)
 render()
-if(!initial)refresh(false)
-setInterval(()=>{if(!document.hidden&&!$('#refresh').disabled)refresh(false)},300000)
+if(initial){
+ try{
+  const cached=JSON.parse(localStorage.cache||'[]')
+  if(cached.length>initial.length&&initial.every((x,i)=>x.url===cached[i].url)){
+   feed=cached
+   render(true)
+  }
+ }catch{}
+}
+refresh(false)
+setInterval(()=>{if(!document.hidden&&scrollY<100&&!$('#refresh').disabled)refresh(false)},300000)

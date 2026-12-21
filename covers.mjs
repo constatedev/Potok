@@ -10,7 +10,7 @@ export async function thumbnails(articles){
    item.img=null
    if(!url)continue
    try{
-    if(!['minio.nplus1.ru','naked-science.ru','hi-news.ru','habrastorage.org'].includes(new URL(url).hostname))continue
+    if(!["xakep.ru","api.kod.ru","i.playground.ru","images.goha.ru","media.ixbt.com","habrastorage.org","images.techinsider.ru","images.stopgame.ru","www.computerra.ru","minio.nplus1.ru","www.ferra.ru","selectel.ru","appleinsider.ru","scientificrussia.ru","hi-news.ru","naked-science.ru","motor.ru","androidinsider.ru","wylsa.com","cdn.iphones.ru","www.kinonews.ru","indicator.ru"].includes(new URL(url).hostname))continue
     const response=await fetch(url,{signal:AbortSignal.timeout(5500),redirect:'error'})
     if(!response.ok||!/^image\/(jpeg|png|webp|avif)/i.test(response.headers.get('content-type')))continue
     const chunks=[]

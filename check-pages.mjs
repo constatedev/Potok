@@ -17,8 +17,9 @@ const browser=await chromium.launchPersistentContext('',{executablePath:'/usr/bi
 try{
  const page=await browser.newPage()
  const base='http://127.0.0.1:'+server.address().port+'/potok/'
- await page.route('https://**',route=>route.abort())
+ await page.context().route('https://**',route=>route.abort())
  const errors=[]
+ await page.setViewportSize({width:390,height:820})
  page.on('response',r=>{if(!r.ok())errors.push(r.url())})
  page.setDefaultTimeout(6000)
  await page.goto(base)
@@ -27,6 +28,14 @@ try{
  await page.waitForFunction(()=>document.querySelector('img')?.naturalWidth>0)
  assert.deepEqual(errors,[])
  assert.equal(await page.locator('#grid').evaluate(e=>getComputedStyle(e).display),'grid')
+ if(data.length>24){
+  assert.equal(await page.locator('article').count(),24)
+  await page.waitForSelector('#more:visible')
+  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))
+  await page.waitForFunction(()=>document.querySelectorAll('article').length>24)
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth===390))
+  await page.evaluate(()=>window.scrollTo(0,0))
+ }
  const cdp=await page.context().newCDPSession(page)
  const manifest=await cdp.send('Page.getAppManifest')
  assert.deepEqual(manifest.errors,[])
@@ -36,7 +45,8 @@ try{
  const pics=await page.locator('article img').evaluateAll(nodes=>nodes.map(i=>i.src))
  assert.equal(new Set(pics).size,pics.length)
  await page.evaluate(()=>document.querySelectorAll('article img').forEach(i=>i.loading='eager'))
- await page.waitForFunction(()=>[...document.images].every(i=>i.naturalWidth>0))
+ for(const img of await page.locator("article img").all())await img.scrollIntoViewIfNeeded()
+ await page.waitForFunction(count=>[...document.images].slice(0,count).every(i=>i.naturalWidth>0),pics.length)
  console.log('OK /potok/',data.length,'Science',pics.length)
  await page.waitForFunction(async()=>!!await caches.match(location.href))
  await page.context().setOffline(true)

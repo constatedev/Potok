@@ -62,3 +62,7 @@ output{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background
 #install{background:#6747ef;color:white;width:100%;margin-top:12px}
 #guide{line-height:1.55}
 @media(min-width:621px){article{content-visibility:auto;contain-intrinsic-size:auto 395px}}
+#more{margin:-32px auto 36px;background:var(--paper);border:1px solid var(--line);padding:12px 24px}
+#chips{flex-wrap:wrap;gap:8px}
+#chips button{padding:9px 13px}
+@media(max-width:720px){#chips{flex-wrap:nowrap;scrollbar-width:thin;padding-bottom:12px;margin-bottom:8px}#chips button{flex-shrink:0}}
